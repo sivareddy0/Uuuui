@@ -1,0 +1,123 @@
+const readline = require('readline');
+
+const words = ["python", "java", "javascript", "html", "css"];
+
+// Choose a random word
+
+const word = words[Math.floor(Math.random() * words.length)];
+
+// Initialize the game state variables
+
+const word_letters = new Set(word);
+
+const alphabet = new Set("abcdefghijklmnopqrstuvwxyz");
+
+const word_guessed = new Set();
+
+const incorrect_guesses = new Set();
+
+// A function to print the current game state
+
+function printGameState() {
+
+  let gameDisplay = "Word: ";
+
+  for (const letter of word) {
+
+    if (word_guessed.has(letter)) {
+
+      gameDisplay += letter + " ";
+
+    } else {
+
+      gameDisplay += "_ ";
+
+    }
+
+  }
+
+  console.log(gameDisplay);
+
+  console.log("Incorrect Guesses: ", [...incorrect_guesses].join(" "));
+
+  console.log();
+
+}
+
+// Create a readline interface for reading user input
+
+const rl = readline.createInterface({
+
+  input: process.stdin,
+
+  output: process.stdout
+
+});
+
+// The main game loop
+
+function gameLoop() {
+
+  // Print the current game state
+
+  printGameState();
+
+  // Get the player's next guess
+
+  rl.question("Guess a letter: ", (guess) => {
+
+    // Check if the input is valid
+
+    if (guess.length !== 1 || !alphabet.has(guess)) {
+
+      console.log("Invalid input. Try again.");
+
+      gameLoop();
+
+      return;
+
+    }
+
+    // Check if the guess is correct
+
+    if (word_letters.has(guess)) {
+
+      word_guessed.add(guess);
+
+      if (word_guessed.size === word_letters.size) {
+
+        console.log("You win! The word was " + word);
+
+        rl.close();
+
+        return;
+
+      }
+
+    } else {
+
+      incorrect_guesses.add(guess);
+
+      if (incorrect_guesses.size === 6) {
+
+        console.log("You lose! The word was " + word);
+
+        rl.close();
+
+        return;
+
+      }
+
+    }
+
+    // Continue the game loop
+
+    gameLoop();
+
+  });
+
+}
+
+// Start the game
+
+gameLoop();
